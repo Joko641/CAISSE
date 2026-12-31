@@ -4,23 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#edf2fb">
-  <meta name="description" content="Petite application de caisse">
+  <meta name="description" content="Application de caisse">
   <title>Ma caisse</title>
 
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.json">
 
   <style>
     :root {
       font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
       color: #192438;
-      --blue: #4f76f6;
       --muted: #748098;
+      --blue: #4f76f6;
     }
 
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
       min-height: 100vh;
@@ -32,7 +31,6 @@
     }
 
     button, input { font: inherit; }
-
     .app { max-width: 1180px; margin: 0 auto; }
 
     header {
@@ -50,10 +48,10 @@
       display: grid;
       place-items: center;
       border-radius: 16px;
-      background: linear-gradient(145deg, #7197ff, #4569ed);
-      box-shadow: 0 9px 22px #5378ee44;
       color: white;
       font-size: 23px;
+      background: linear-gradient(145deg, #7197ff, #4569ed);
+      box-shadow: 0 9px 22px #5378ee44;
     }
 
     h1 { margin: 0; font-size: 23px; }
@@ -113,9 +111,9 @@
       font-weight: 700;
       transition: transform .15s, box-shadow .2s;
     }
-
     .pill:hover { transform: translateY(-1px); }
     .pill:active { transform: scale(.97); }
+
     .primary {
       color: white;
       background: linear-gradient(135deg, #638dff, #4569ed);
@@ -149,8 +147,8 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      border-radius: 999px;
       padding: 4px;
+      border-radius: 999px;
       background: rgba(255,255,255,.86);
     }
     .qty-btn {
@@ -159,8 +157,8 @@
       border: 0;
       border-radius: 50%;
       cursor: pointer;
-      background: white;
       color: #4569ed;
+      background: white;
       font-size: 18px;
       box-shadow: 0 2px 7px #30426618;
     }
@@ -172,7 +170,12 @@
       border: 1px solid white;
     }
     .ticket-title { text-align: center; font-size: 18px; font-weight: 800; }
-    .ticket-date { text-align: center; color: var(--muted); font-size: 12px; margin: 6px 0 16px; }
+    .ticket-date {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      margin: 6px 0 16px;
+    }
     .ticket-lines {
       padding: 10px 0;
       border-top: 1px dashed #cbd4e2;
@@ -192,11 +195,20 @@
       font-weight: 800;
       font-size: 20px;
     }
-    .empty { text-align: center; color: var(--muted); padding: 22px 0; font-size: 14px; }
-    .thanks { text-align: center; color: var(--muted); font-size: 12px; margin-top: 18px; }
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 22px 0;
+      font-size: 14px;
+    }
+    .thanks {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 18px;
+    }
     .actions { display: flex; gap: 9px; margin-top: 14px; }
     .actions button { flex: 1; }
-
     #installBtn[hidden] { display: none; }
 
     @media (max-width: 760px) {
@@ -206,15 +218,28 @@
       .panel { padding: 16px; }
       .form-row { grid-template-columns: 1fr 112px; }
       .form-row button { grid-column: 1 / -1; }
+      .cart-item { grid-template-columns: minmax(0,1fr) auto; }
+      .cart-item > .remove { grid-column: 1 / -1; }
     }
 
     @media print {
       @page { margin: 5mm; }
       body { padding: 0; background: white; }
-      header, .sale-panel, .ticket-panel > .panel-head, .actions { display: none !important; }
+      header, .sale-panel, .ticket-panel > .panel-head, .actions {
+        display: none !important;
+      }
       .layout { display: block; }
-      .ticket-panel { padding: 0; border: 0; box-shadow: none; background: white; }
-      .ticket-paper { padding: 0; border: 0; background: white; }
+      .ticket-panel {
+        padding: 0;
+        border: 0;
+        box-shadow: none;
+        background: white;
+      }
+      .ticket-paper {
+        padding: 0;
+        border: 0;
+        background: white;
+      }
     }
   </style>
 </head>
@@ -229,7 +254,8 @@
           <div class="muted">Vente et tickets</div>
         </div>
       </div>
-      <button class="pill soft" id="installBtn" type="button" hidden>
+
+      <button id="installBtn" class="pill primary" type="button" hidden>
         Installer l’application
       </button>
     </header>
@@ -239,7 +265,7 @@
         <div class="panel-head">
           <div>
             <h2>Nouvel article</h2>
-            <div class="muted">L’article ajouté apparaît tout de suite sur le ticket.</div>
+            <div class="muted">L’article ajouté apparaît directement sur le ticket.</div>
           </div>
         </div>
 
@@ -257,7 +283,7 @@
         <div class="panel-head">
           <div>
             <h2>Ticket de caisse</h2>
-            <div class="muted">Mis à jour automatiquement</div>
+            <div class="muted">Sauvegardé automatiquement sur cet appareil</div>
           </div>
           <button class="pill soft" id="clearBtn" type="button">Nouvelle vente</button>
         </div>
@@ -303,13 +329,13 @@
       }).format(amount);
     }
 
-    function makeButton(text, className, onClick, label) {
+    function makeButton(text, className, action, label) {
       const button = document.createElement("button");
       button.type = "button";
       button.className = className;
       button.textContent = text;
       if (label) button.setAttribute("aria-label", label);
-      button.addEventListener("click", onClick);
+      button.addEventListener("click", action);
       return button;
     }
 
@@ -337,38 +363,52 @@
         const name = document.createElement("div");
         name.className = "item-name";
         name.textContent = item.name;
+
         const detail = document.createElement("div");
         detail.className = "item-info";
         detail.textContent = `${euro(item.price)} l’unité`;
         info.append(name, detail);
 
-        const qty = document.createElement("div");
-        qty.className = "quantity";
-        qty.append(
+        const quantity = document.createElement("div");
+        quantity.className = "quantity";
+        const count = document.createElement("span");
+        count.textContent = item.qty;
+
+        quantity.append(
           makeButton("−", "qty-btn", () => changeQty(index, -1), "Retirer une unité"),
-          Object.assign(document.createElement("span"), { textContent: item.qty }),
+          count,
           makeButton("+", "qty-btn", () => changeQty(index, 1), "Ajouter une unité")
         );
 
-        row.append(info, qty, makeButton("Supprimer", "pill remove", () => {
-          cart.splice(index, 1);
-          update();
-        }));
+        row.append(
+          info,
+          quantity,
+          makeButton("Supprimer", "pill remove", () => {
+            cart.splice(index, 1);
+            update();
+          })
+        );
         cartBox.appendChild(row);
 
         const ticketRow = document.createElement("div");
         ticketRow.className = "ticket-line";
+
         const ticketName = document.createElement("span");
         ticketName.textContent = `${item.name} × ${item.qty}`;
+
         const ticketPrice = document.createElement("span");
         ticketPrice.textContent = euro(lineTotal);
+
         ticketRow.append(ticketName, ticketPrice);
         ticketLines.appendChild(ticketRow);
       });
 
       document.getElementById("total").textContent = euro(total);
       document.getElementById("ticketDate").textContent =
-        new Date().toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" });
+        new Date().toLocaleString("fr-FR", {
+          dateStyle: "medium",
+          timeStyle: "short"
+        });
     }
 
     function update() {
@@ -376,9 +416,9 @@
       render();
     }
 
-    function changeQty(index, amount) {
+    function changeQty(index, change) {
       if (!cart[index]) return;
-      cart[index].qty += amount;
+      cart[index].qty += change;
       if (cart[index].qty <= 0) cart.splice(index, 1);
       update();
     }
@@ -387,15 +427,20 @@
       event.preventDefault();
 
       const name = document.getElementById("productName").value.trim();
-      const rawPrice = document.getElementById("productPrice").value.trim().replace(",", ".");
+      const rawPrice = document.getElementById("productPrice").value
+        .trim()
+        .replace(",", ".");
       const price = Number(rawPrice);
 
       if (!name || !Number.isFinite(price) || price < 0) {
-        alert("Entre un nom de produit et un prix valide.");
+        alert("Entre un nom et un prix valide.");
         return;
       }
 
-      const existing = cart.find(item => item.name === name && item.price === price);
+      const existing = cart.find(item =>
+        item.name === name && item.price === price
+      );
+
       if (existing) existing.qty += 1;
       else cart.push({ name, price, qty: 1 });
 
@@ -411,74 +456,111 @@
       }
     });
 
-    document.getElementById("printBtn").addEventListener("click", () => window.print());
+    document.getElementById("printBtn").addEventListener("click", () => {
+      window.print();
+    });
+
+    function wrapText(ctx, text, maxWidth) {
+      const words = text.split(/\s+/);
+      const lines = [];
+      let line = "";
+
+      for (const word of words) {
+        const test = line ? `${line} ${word}` : word;
+        if (line && ctx.measureText(test).width > maxWidth) {
+          lines.push(line);
+          line = word;
+        } else {
+          line = test;
+        }
+      }
+
+      if (line) lines.push(line);
+      return lines.length ? lines : [""];
+    }
 
     document.getElementById("saveBtn").addEventListener("click", () => {
       const rows = cart.map(item => ({
         label: `${item.name} × ${item.qty}`,
         amount: item.price * item.qty
       }));
-      const total = rows.reduce((sum, row) => sum + row.amount, 0);
 
-      // Hauteur calculée selon le contenu : le PNG est recadré au ticket.
       const width = 700;
-      const top = 46;
-      const rowHeight = 42;
-      const bottom = 105;
-      const height = top + 115 + Math.max(rows.length, 1) * rowHeight + bottom;
-
+      const left = 48;
+      const right = width - 48;
+      const rowHeight = 40;
       const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+
+      ctx.font = "19px Arial";
+      const preparedRows = rows.map(row => ({
+        ...row,
+        lines: wrapText(ctx, row.label, 410)
+      }));
+
+      const contentHeight = preparedRows.reduce(
+        (sum, row) => sum + Math.max(1, row.lines.length) * rowHeight,
+        0
+      );
+
+      const height = 180 + contentHeight + 125;
       canvas.width = width;
       canvas.height = height;
-      const ctx = canvas.getContext("2d");
 
       ctx.fillStyle = "#fff";
       ctx.fillRect(0, 0, width, height);
-      ctx.fillStyle = "#192438";
+
       ctx.textAlign = "center";
+      ctx.fillStyle = "#192438";
       ctx.font = "bold 30px Arial";
-      ctx.fillText("TICKET DE CAISSE", width / 2, top + 5);
+      ctx.fillText("TICKET DE CAISSE", width / 2, 54);
+
       ctx.fillStyle = "#748098";
       ctx.font = "17px Arial";
-      ctx.fillText(new Date().toLocaleString("fr-FR"), width / 2, top + 38);
+      ctx.fillText(new Date().toLocaleString("fr-FR"), width / 2, 88);
 
-      let y = top + 82;
+      let y = 125;
       ctx.strokeStyle = "#bfc9d8";
       ctx.setLineDash([7, 6]);
       ctx.beginPath();
-      ctx.moveTo(45, y);
-      ctx.lineTo(width - 45, y);
+      ctx.moveTo(left, y);
+      ctx.lineTo(right, y);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      ctx.textAlign = "left";
-      ctx.fillStyle = "#192438";
       ctx.font = "19px Arial";
+      ctx.fillStyle = "#192438";
 
-      rows.forEach(row => {
-        y += rowHeight;
+      for (const row of preparedRows) {
+        const firstLineY = y + 34;
         ctx.textAlign = "left";
-        ctx.fillText(row.label, 48, y);
-        ctx.textAlign = "right";
-        ctx.fillText(euro(row.amount), width - 48, y);
-      });
 
-      y += 35;
+        row.lines.forEach((line, lineIndex) => {
+          ctx.fillText(line, left, firstLineY + lineIndex * rowHeight);
+        });
+
+        ctx.textAlign = "right";
+        ctx.fillText(euro(row.amount), right, firstLineY);
+        y += Math.max(1, row.lines.length) * rowHeight;
+      }
+
+      y += 18;
       ctx.strokeStyle = "#bfc9d8";
       ctx.setLineDash([7, 6]);
       ctx.beginPath();
-      ctx.moveTo(45, y);
-      ctx.lineTo(width - 45, y);
+      ctx.moveTo(left, y);
+      ctx.lineTo(right, y);
       ctx.stroke();
       ctx.setLineDash([]);
 
       y += 48;
+      const total = rows.reduce((sum, row) => sum + row.amount, 0);
       ctx.fillStyle = "#192438";
       ctx.font = "bold 25px Arial";
       ctx.textAlign = "left";
-      ctx.fillText("Total", 48, y);
+      ctx.fillText("Total", left, y);
       ctx.textAlign = "right";
-      ctx.fillText(euro(total), width - 48, y);
+      ctx.fillText(euro(total), right, y);
 
       ctx.textAlign = "center";
       ctx.fillStyle = "#748098";
@@ -487,19 +569,24 @@
 
       canvas.toBlob(async blob => {
         if (!blob) return;
-        const file = new File([blob], "ticket-caisse.png", { type: "image/png" });
+        const file = new File([blob], "ticket-caisse.png", {
+          type: "image/png"
+        });
 
         if (navigator.canShare?.({ files: [file] })) {
           try {
-            await navigator.share({ files: [file], title: "Ticket de caisse" });
+            await navigator.share({
+              files: [file],
+              title: "Ticket de caisse"
+            });
             return;
           } catch (error) {
             if (error.name === "AbortError") return;
           }
         }
 
-        const link = document.createElement("a");
         const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
         link.href = url;
         link.download = "ticket-caisse.png";
         link.click();
@@ -507,7 +594,7 @@
       }, "image/png");
     });
 
-    // Le navigateur demande l’accord de l’utilisateur avant l’installation.
+    // Edge peut afficher le bouton d’installation quand l’application est éligible.
     window.addEventListener("beforeinstallprompt", event => {
       event.preventDefault();
       installPrompt = event;
@@ -520,6 +607,11 @@
       await installPrompt.userChoice;
       installPrompt = null;
       document.getElementById("installBtn").hidden = true;
+    });
+
+    window.addEventListener("appinstalled", () => {
+      document.getElementById("installBtn").hidden = true;
+      installPrompt = null;
     });
 
     if ("serviceWorker" in navigator) {
