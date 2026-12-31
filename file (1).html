@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#edf2fb">
+  <meta name="description" content="Petite application de caisse">
+  <title>Ma caisse</title>
+
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="manifest" href="./manifest.json">
+
+  <style>
+    :root {
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #192438;
+      --blue: #4f76f6;
+      --muted: #748098;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px;
+      background:
+        radial-gradient(ellipse at 12% 8%, #dbe6ff 0, transparent 36%),
+        radial-gradient(ellipse at 92% 90%, #d9f6eb 0, transparent 35%),
+        linear-gradient(135deg, #f1f4fb, #e8edf5);
+    }
+
+    button, input { font: inherit; }
+
+    .app { max-width: 1180px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #7197ff, #4569ed);
+      box-shadow: 0 9px 22px #5378ee44;
+      color: white;
+      font-size: 23px;
+    }
+
+    h1 { margin: 0; font-size: 23px; }
+    h2 { margin: 0; font-size: 18px; }
+    .muted { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+    .glass {
+      background: rgba(255,255,255,.48);
+      border: 1px solid rgba(255,255,255,.82);
+      box-shadow: 0 18px 45px rgba(47,66,106,.10), inset 0 1px #ffffffb5;
+      backdrop-filter: blur(22px) saturate(150%);
+      -webkit-backdrop-filter: blur(22px) saturate(150%);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(320px, .9fr);
+      gap: 20px;
+    }
+
+    .panel { padding: 22px; border-radius: 26px; }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: minmax(0,1fr) 140px auto;
+      gap: 9px;
+    }
+
+    input {
+      width: 100%;
+      min-width: 0;
+      padding: 12px 14px;
+      border: 1px solid #dce3ef;
+      border-radius: 15px;
+      outline: none;
+      color: #192438;
+      background: rgba(255,255,255,.78);
+    }
+
+    input:focus {
+      border-color: #8ca9ff;
+      box-shadow: 0 0 0 3px #789aff22;
+    }
+
+    .pill {
+      border: 0;
+      border-radius: 999px;
+      padding: 11px 17px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform .15s, box-shadow .2s;
+    }
+
+    .pill:hover { transform: translateY(-1px); }
+    .pill:active { transform: scale(.97); }
+    .primary {
+      color: white;
+      background: linear-gradient(135deg, #638dff, #4569ed);
+      box-shadow: 0 8px 18px #5378ee44;
+    }
+    .soft {
+      color: #41516a;
+      background: rgba(255,255,255,.82);
+      border: 1px solid white;
+    }
+    .remove {
+      color: #a43c4c;
+      background: #fff0f1;
+      padding: 7px 12px;
+    }
+
+    .cart { display: grid; gap: 9px; margin-top: 17px; }
+    .cart-item {
+      display: grid;
+      grid-template-columns: minmax(0,1fr) auto auto;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.55);
+      border: 1px solid rgba(255,255,255,.9);
+    }
+    .item-name { font-weight: 700; overflow-wrap: anywhere; }
+    .item-info { color: var(--muted); font-size: 12px; margin-top: 3px; }
+    .quantity {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 4px;
+      background: rgba(255,255,255,.86);
+    }
+    .qty-btn {
+      width: 30px;
+      height: 30px;
+      border: 0;
+      border-radius: 50%;
+      cursor: pointer;
+      background: white;
+      color: #4569ed;
+      font-size: 18px;
+      box-shadow: 0 2px 7px #30426618;
+    }
+
+    .ticket-paper {
+      padding: 21px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.86);
+      border: 1px solid white;
+    }
+    .ticket-title { text-align: center; font-size: 18px; font-weight: 800; }
+    .ticket-date { text-align: center; color: var(--muted); font-size: 12px; margin: 6px 0 16px; }
+    .ticket-lines {
+      padding: 10px 0;
+      border-top: 1px dashed #cbd4e2;
+      border-bottom: 1px dashed #cbd4e2;
+    }
+    .ticket-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 0;
+      font-size: 13px;
+    }
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      padding-top: 15px;
+      font-weight: 800;
+      font-size: 20px;
+    }
+    .empty { text-align: center; color: var(--muted); padding: 22px 0; font-size: 14px; }
+    .thanks { text-align: center; color: var(--muted); font-size: 12px; margin-top: 18px; }
+    .actions { display: flex; gap: 9px; margin-top: 14px; }
+    .actions button { flex: 1; }
+
+    #installBtn[hidden] { display: none; }
+
+    @media (max-width: 760px) {
+      body { padding: 14px; }
+      header { align-items: flex-start; flex-wrap: wrap; }
+      .layout { grid-template-columns: 1fr; }
+      .panel { padding: 16px; }
+      .form-row { grid-template-columns: 1fr 112px; }
+      .form-row button { grid-column: 1 / -1; }
+    }
+
+    @media print {
+      @page { margin: 5mm; }
+      body { padding: 0; background: white; }
+      header, .sale-panel, .ticket-panel > .panel-head, .actions { display: none !important; }
+      .layout { display: block; }
+      .ticket-panel { padding: 0; border: 0; box-shadow: none; background: white; }
+      .ticket-paper { padding: 0; border: 0; background: white; }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true">▣</div>
+        <div>
+          <h1>Ma caisse</h1>
+          <div class="muted">Vente et tickets</div>
+        </div>
+      </div>
+      <button class="pill soft" id="installBtn" type="button" hidden>
+        Installer l’application
+      </button>
+    </header>
+
+    <div class="layout">
+      <section class="panel glass sale-panel">
+        <div class="panel-head">
+          <div>
+            <h2>Nouvel article</h2>
+            <div class="muted">L’article ajouté apparaît tout de suite sur le ticket.</div>
+          </div>
+        </div>
+
+        <form class="form-row" id="productForm">
+          <input id="productName" placeholder="Nom du produit" autocomplete="off" required>
+          <input id="productPrice" type="text" inputmode="decimal"
+                 placeholder="Prix (€)" autocomplete="off" required>
+          <button class="pill primary" type="submit">Ajouter au ticket</button>
+        </form>
+
+        <div class="cart" id="cart"></div>
+      </section>
+
+      <section class="panel glass ticket-panel">
+        <div class="panel-head">
+          <div>
+            <h2>Ticket de caisse</h2>
+            <div class="muted">Mis à jour automatiquement</div>
+          </div>
+          <button class="pill soft" id="clearBtn" type="button">Nouvelle vente</button>
+        </div>
+
+        <div class="ticket-paper" id="ticket">
+          <div class="ticket-title">TICKET DE CAISSE</div>
+          <div class="ticket-date" id="ticketDate"></div>
+          <div class="ticket-lines" id="ticketLines"></div>
+          <div class="total-row"><span>Total</span><span id="total">0,00 €</span></div>
+          <div class="thanks">Merci et à bientôt !</div>
+        </div>
+
+        <div class="actions">
+          <button class="pill soft" id="printBtn" type="button">Imprimer</button>
+          <button class="pill primary" id="saveBtn" type="button">Enregistrer le PNG</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "ma-caisse-vente-v1";
+    let cart = loadCart();
+    let installPrompt = null;
+
+    function loadCart() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        return Array.isArray(saved) ? saved : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveCart() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
+    }
+
+    function euro(amount) {
+      return new Intl.NumberFormat("fr-FR", {
+        style: "currency",
+        currency: "EUR"
+      }).format(amount);
+    }
+
+    function makeButton(text, className, onClick, label) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = className;
+      button.textContent = text;
+      if (label) button.setAttribute("aria-label", label);
+      button.addEventListener("click", onClick);
+      return button;
+    }
+
+    function render() {
+      const cartBox = document.getElementById("cart");
+      const ticketLines = document.getElementById("ticketLines");
+      cartBox.replaceChildren();
+      ticketLines.replaceChildren();
+
+      let total = 0;
+
+      if (cart.length === 0) {
+        cartBox.innerHTML = '<div class="empty">Aucun article dans cette vente.</div>';
+        ticketLines.innerHTML = '<div class="empty">Le ticket apparaîtra ici.</div>';
+      }
+
+      cart.forEach((item, index) => {
+        const lineTotal = item.price * item.qty;
+        total += lineTotal;
+
+        const row = document.createElement("div");
+        row.className = "cart-item";
+
+        const info = document.createElement("div");
+        const name = document.createElement("div");
+        name.className = "item-name";
+        name.textContent = item.name;
+        const detail = document.createElement("div");
+        detail.className = "item-info";
+        detail.textContent = `${euro(item.price)} l’unité`;
+        info.append(name, detail);
+
+        const qty = document.createElement("div");
+        qty.className = "quantity";
+        qty.append(
+          makeButton("−", "qty-btn", () => changeQty(index, -1), "Retirer une unité"),
+          Object.assign(document.createElement("span"), { textContent: item.qty }),
+          makeButton("+", "qty-btn", () => changeQty(index, 1), "Ajouter une unité")
+        );
+
+        row.append(info, qty, makeButton("Supprimer", "pill remove", () => {
+          cart.splice(index, 1);
+          update();
+        }));
+        cartBox.appendChild(row);
+
+        const ticketRow = document.createElement("div");
+        ticketRow.className = "ticket-line";
+        const ticketName = document.createElement("span");
+        ticketName.textContent = `${item.name} × ${item.qty}`;
+        const ticketPrice = document.createElement("span");
+        ticketPrice.textContent = euro(lineTotal);
+        ticketRow.append(ticketName, ticketPrice);
+        ticketLines.appendChild(ticketRow);
+      });
+
+      document.getElementById("total").textContent = euro(total);
+      document.getElementById("ticketDate").textContent =
+        new Date().toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" });
+    }
+
+    function update() {
+      saveCart();
+      render();
+    }
+
+    function changeQty(index, amount) {
+      if (!cart[index]) return;
+      cart[index].qty += amount;
+      if (cart[index].qty <= 0) cart.splice(index, 1);
+      update();
+    }
+
+    document.getElementById("productForm").addEventListener("submit", event => {
+      event.preventDefault();
+
+      const name = document.getElementById("productName").value.trim();
+      const rawPrice = document.getElementById("productPrice").value.trim().replace(",", ".");
+      const price = Number(rawPrice);
+
+      if (!name || !Number.isFinite(price) || price < 0) {
+        alert("Entre un nom de produit et un prix valide.");
+        return;
+      }
+
+      const existing = cart.find(item => item.name === name && item.price === price);
+      if (existing) existing.qty += 1;
+      else cart.push({ name, price, qty: 1 });
+
+      event.target.reset();
+      document.getElementById("productName").focus();
+      update();
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      if (!cart.length || confirm("Effacer tous les articles et commencer une nouvelle vente ?")) {
+        cart = [];
+        update();
+      }
+    });
+
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+    document.getElementById("saveBtn").addEventListener("click", () => {
+      const rows = cart.map(item => ({
+        label: `${item.name} × ${item.qty}`,
+        amount: item.price * item.qty
+      }));
+      const total = rows.reduce((sum, row) => sum + row.amount, 0);
+
+      // Hauteur calculée selon le contenu : le PNG est recadré au ticket.
+      const width = 700;
+      const top = 46;
+      const rowHeight = 42;
+      const bottom = 105;
+      const height = top + 115 + Math.max(rows.length, 1) * rowHeight + bottom;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, width, height);
+      ctx.fillStyle = "#192438";
+      ctx.textAlign = "center";
+      ctx.font = "bold 30px Arial";
+      ctx.fillText("TICKET DE CAISSE", width / 2, top + 5);
+      ctx.fillStyle = "#748098";
+      ctx.font = "17px Arial";
+      ctx.fillText(new Date().toLocaleString("fr-FR"), width / 2, top + 38);
+
+      let y = top + 82;
+      ctx.strokeStyle = "#bfc9d8";
+      ctx.setLineDash([7, 6]);
+      ctx.beginPath();
+      ctx.moveTo(45, y);
+      ctx.lineTo(width - 45, y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#192438";
+      ctx.font = "19px Arial";
+
+      rows.forEach(row => {
+        y += rowHeight;
+        ctx.textAlign = "left";
+        ctx.fillText(row.label, 48, y);
+        ctx.textAlign = "right";
+        ctx.fillText(euro(row.amount), width - 48, y);
+      });
+
+      y += 35;
+      ctx.strokeStyle = "#bfc9d8";
+      ctx.setLineDash([7, 6]);
+      ctx.beginPath();
+      ctx.moveTo(45, y);
+      ctx.lineTo(width - 45, y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      y += 48;
+      ctx.fillStyle = "#192438";
+      ctx.font = "bold 25px Arial";
+      ctx.textAlign = "left";
+      ctx.fillText("Total", 48, y);
+      ctx.textAlign = "right";
+      ctx.fillText(euro(total), width - 48, y);
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#748098";
+      ctx.font = "17px Arial";
+      ctx.fillText("Merci et à bientôt !", width / 2, y + 48);
+
+      canvas.toBlob(async blob => {
+        if (!blob) return;
+        const file = new File([blob], "ticket-caisse.png", { type: "image/png" });
+
+        if (navigator.canShare?.({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file], title: "Ticket de caisse" });
+            return;
+          } catch (error) {
+            if (error.name === "AbortError") return;
+          }
+        }
+
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        link.href = url;
+        link.download = "ticket-caisse.png";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }, "image/png");
+    });
+
+    // Le navigateur demande l’accord de l’utilisateur avant l’installation.
+    window.addEventListener("beforeinstallprompt", event => {
+      event.preventDefault();
+      installPrompt = event;
+      document.getElementById("installBtn").hidden = false;
+    });
+
+    document.getElementById("installBtn").addEventListener("click", async () => {
+      if (!installPrompt) return;
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null;
+      document.getElementById("installBtn").hidden = true;
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(console.error);
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>
